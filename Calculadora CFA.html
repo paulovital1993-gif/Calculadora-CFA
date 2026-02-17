@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>Calculadora Testes CFA - RFACFA PSP</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #0f3460 100%); 
+            min-height: 100vh; 
+            padding: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .container { 
+            max-width: 600px; 
+            width: 90%; 
+            background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(10px); 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); 
+            overflow: hidden; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .header { 
+            background: linear-gradient(135deg, #003366 0%, #004488 100%); 
+            color: white; 
+            padding: 25px 20px; 
+            text-align: center; 
+        }
+        .header h1 { 
+            font-size: 1.8em; 
+            font-weight: 700; 
+            margin-bottom: 5px; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3); 
+        }
+        .header p { 
+            font-size: 0.9em; 
+            opacity: 0.9; 
+        }
+        .tabs { 
+            display: flex; 
+            border-bottom: 2px solid #e1e5e9; 
+            background: #f8f9ff; 
+        }
+        .tab-btn { 
+            flex: 1; 
+            padding: 15px 10px; 
+            border: none; 
+            background: none; 
+            font-size: 14px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            color: #666; 
+            transition: all 0.3s ease; 
+            border-bottom: 3px solid transparent; 
+            margin-bottom: -2px; 
+        }
+        .tab-btn.active { 
+            color: #003366; 
+            border-bottom-color: #003366; 
+        }
+        .tab-btn:hover { 
+            background: rgba(0,51,102,0.05); 
+        }
+        .tab-content { 
+            display: none; 
+            padding: 20px; 
+        }
+        .tab-content.active { 
+            display: block; 
+        }
+        .input-section { 
+            background: #f8f9ff; 
+            text-align: center; 
+        }
+        .input-group { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); 
+            gap: 12px; 
+            margin-bottom: 15px; 
+            justify-items: center; 
+            align-items: end; 
+        }
+        label { 
+            display: block; 
+            font-size: 13px; 
+            font-weight: 600; 
+            color: #003366; 
+            margin-bottom: 5px; 
+            text-align: left; 
+            width: 100%; 
+        }
+        input, select { 
+            padding: 12px 14px; 
+            border: 2px solid #e1e5e9; 
+            border-radius: 10px; 
+            font-size: 14px; 
+            transition: all 0.3s ease; 
+            background: white; 
+            width: 100%; 
+            text-align: center; 
+        }
+        input:focus, select:focus { 
+            outline: none; 
+            border-color: #003366; 
+            box-shadow: 0 0 0 3px rgba(0,51,102,0.1); 
+            transform: translateY(-1px); 
+        }
+        .input-wrapper { 
+            width: 100%; 
+        }
+        button { 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 15px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            width: 100%; 
+            -webkit-transform: translate3d(0,0,0);
+            transform: translate3d(0,0,0);
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #28a745, #20c997); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(40,167,69,0.4); 
+        }
+        .btn-secondary { 
+            background: linear-gradient(135deg, #007bff, #0056b3); 
+            color: white; 
+        }
+        .btn-secondary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(0,123,255,0.4); 
+        }
+        .btn-danger { 
+            background: linear-gradient(135deg, #dc3545, #c82333); 
+            color: white; 
+            padding: 12px; 
+            font-size: 15px; 
+            border-radius: 10px; 
+            margin-top: 10px; 
+        }
+        .btn-danger:hover { 
+            transform: translateY(-1px); 
+            box-shadow: 0 8px 20px rgba(220,53,69,0.4); 
+        }
+        .btn-group { 
+            display: flex; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-top: 15px; 
+            flex-wrap: wrap; 
+        }
+        .btn-group button { 
+            flex: 1; 
+            min-width: 120px; 
+            max-width: 140px; 
+            padding: 12px; 
+        }
+        .stats-section { 
+            background: linear-gradient(135deg, #e9ecef, #dee2e6); 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 20px; 
+            text-align: center; 
+            display: grid; 
+            place-items: center; 
+        }
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 15px; 
+            width: 100%; 
+            justify-items: center; 
+        }
+        .stat-item { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            text-align: center; 
+            width: 100%; 
+            font-size: 13px; 
+        }
+        .stat-value { 
+            font-size: 1.4em; 
+            font-weight: 800; 
+            color: #003366; 
+        }
+        .tests-list { 
+            max-height: 350px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .test-item { 
+            background: white; 
+            margin: 8px 0; 
+            padding: 16px 14px; 
+            border-radius: 12px; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08); 
+            border-left: 4px solid #003366; 
+            transition: all 0.3s ease; 
+            animation: slideIn 0.4s ease forwards; 
+            opacity: 0; 
+            transform: translateX(-15px); 
+            font-size: 13px; 
+            width: 100%; 
+            max-width: 520px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            -webkit-transform: translate3d(0,0,0);
+            transform: translate3d(0,0,0);
+        }
+        .test-item:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15); 
+        }
+        .test-info { 
+            flex-grow: 1; 
+            text-align: left; 
+        }
+        .test-info strong { 
+            display: block; 
+            margin-bottom: 5px; 
+            color: #003366; 
+        }
+        .test-nota { 
+            font-size: 1.3em; 
+            font-weight: 800; 
+            color: #003366; 
+            margin-right: 10px; 
+        }
+        .coef-badge { 
+            background: #e3f2fd; 
+            color: #1976d2; 
+            padding: 3px 8px; 
+            border-radius: 5px; 
+            font-weight: 700; 
+            font-size: 12px; 
+            display: inline-block; 
+            margin-left: 5px; 
+        }
+        .btn-remove { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52); 
+            color: white; 
+            padding: 8px 10px; 
+            font-size: 13px; 
+            border-radius: 6px; 
+            min-width: 70px; 
+            text-align: center; 
+            border: none; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+        }
+        .btn-remove:hover { 
+            background: linear-gradient(135deg, #ff5252, #d32f2f); 
+            transform: scale(1.05); 
+        }
+        .result { 
+            margin: 15px 0 20px; 
+            padding: 25px; 
+            border-radius: 15px; 
+            text-align: center; 
+            font-size: 1.6em; 
+            font-weight: 800; 
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2); 
+            animation: pulse 0.6s ease; 
+            display: grid; 
+            place-items: center;
+            -webkit-transform: translate3d(0,0,0);
+            transform: translate3d(0,0,0);
+        }
+        .aprovado { 
+            background: linear-gradient(135deg, #d4edda, #c3e6cb); 
+            color: #155724; 
+            border: 3px solid #28a745; 
+        }
+        .recuperacao { 
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7); 
+            color: #856404; 
+            border: 3px solid #ffc107; 
+        }
+        .reprovado { 
+            background: linear-gradient(135deg, #f8d7da, #f8c471); 
+            color: #721c24; 
+            border: 3px solid #dc3545; 
+        }
+        .footer { 
+            text-align: center; 
+            padding: 15px 20px; 
+            background: rgba(0,51,102,0.8); 
+            color: white; 
+            font-weight: 500; 
+            font-size: 0.95em; 
+            margin-top: auto; 
+            width: 100%; 
+        }
+        @keyframes slideIn { 
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            } 
+        }
+        @keyframes pulse { 
+            0% { transform: scale(0.97); } 
+            70% { transform: scale(1.02); } 
+            100% { transform: scale(1); } 
+        }
+        .scrollbar::-webkit-scrollbar { 
+            width: 6px; 
+        }
+        .scrollbar::-webkit-scrollbar-track { 
+            background: #f1f1f1; 
+            border-radius: 10px; 
+        }
+        .scrollbar::-webkit-scrollbar-thumb { 
+            background: linear-gradient(135deg, #003366, #004488); 
+            border-radius: 10px; 
+        }
+        .disciplinas-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); 
+            gap: 12px; 
+            max-height: 400px; 
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .disciplina-card { 
+            background: white; 
+            padding: 12px; 
+            border-radius: 10px; 
+            border-left: 4px solid #003366; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            font-size: 13px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+        }
+        .disciplina-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15); 
+            background: #f0f7ff; 
+        }
+        .disciplina-nome { 
+            font-weight: 700; 
+            color: #003366; 
+            margin-bottom: 5px; 
+            display: block; 
+        }
+        .disciplina-coef { 
+            color: #28a745; 
+            font-weight: 700; 
+            font-size: 1.2em; 
+        }
+        @media (max-width: 600px) { 
+            body { padding: 10px; } 
+            .container { max-width: none; } 
+            .input-group { grid-template-columns: 1fr; gap: 12px; } 
+            input, select { max-width: none; } 
+            .stats-grid { grid-template-columns: 1fr; gap: 12px; } 
+            .test-item { flex-direction: column; gap: 10px; text-align: center; } 
+            .test-info { text-align: center; } 
+            .btn-remove { align-self: center; margin-top: 5px; } 
+            .tab-btn { font-size: 12px; padding: 12px 8px; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Calculadora CFA PSP</h1>
+            <p>Curso de Formação de Agentes - Cálculo Ponderado</p>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="abrirTab(event, 'calculo')">📝 Cálculo</button>
+            <button class="tab-btn" onclick="abrirTab(event, 'disciplinas')">📚 Disciplinas</button>
+        </div>
+        
+        <!-- TAB CÁLCULO -->
+        <div id="calculo" class="tab-content active">
+            <div class="input-section">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <label for="disciplina">Disciplina:</label>
+                        <select id="disciplina" onchange="atualizarCoeficiente()">
+                            <option value="">-- Selecione uma disciplina --</option>
+                        </select>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="nota1">Nota Fase 1:</label>
+                        <input type="number" id="nota1" min="0" max="20" step="0.1" placeholder="0-20">
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="nota2">Nota Fase 2:</label>
+                        <input type="number" id="nota2" min="0" max="20" step="0.1" placeholder="0-20">
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="tipo">Tipo:</label>
+                        <select id="tipo">
+                            <option value="normal">Normal</option>
+                            <option value="duas-fases">2 Fases</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn-primary" onclick="adicionarTeste()" style="max-width: 200px;">➕ Adicionar Teste</button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="exportarDados()">💾 Exportar</button>
+                    <button class="btn-secondary" onclick="importarDados()">📥 Importar</button>
+                </div>
+            </div>
+            <div class="stats-section" id="stats-section" style="display: none;">
+                <div style="width: 100%; font-weight: 700; color: #003366; margin-bottom: 12px;">📈 Estatísticas CFA</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="melhorNota">-</div>
+                        <div>Melhor Nota</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="restantes">50/50</div>
+                        <div>Coef. Restantes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTestes">0</div>
+                        <div>Total Testes</div>
+                    </div>
+                </div>
+            </div>
+            <div id="tests-list" class="tests-list scrollbar"></div>
+            <div id="resultado" class="result" style="display: none;"></div>
+            <div style="padding: 0 20px 20px; text-align: center;">
+                <button class="btn-danger" onclick="limparTudo()">🗑️ Limpar Tudo</button>
+            </div>
+        </div>
+        
+        <!-- TAB DISCIPLINAS -->
+        <div id="disciplinas" class="tab-content">
+            <div style="padding: 20px;">
+                <h3 style="color: #003366; margin-bottom: 15px; text-align: center;">📚 Disciplinas do CFA RFACFA</h3>
+                <div class="disciplinas-list scrollbar" id="disciplinas-list"></div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        ✅ Desenvolvida por Paulo Vital - 21ºCFA
+    </div>
+
+    <script>
+        // BASE DE DADOS DE DISCIPLINAS CONFORME RFACFA
+        const disciplinas = [
+            { nome: "Ética e Deontologia Policial", coef: 2, categoria: "Teórica" },
+            { nome: "Direitos Fundamentais", coef: 3, categoria: "Teórica" },
+            { nome: "Direito Policial", coef: 2, categoria: "Teórica" },
+            { nome: "Organização e Funcionamento da PSP", coef: 1, categoria: "Teórica" },
+            { nome: "Introdução ao Estudo do Direito", coef: 1, categoria: "Teórica" },
+            { nome: "Psicossociologia", coef: 1, categoria: "Teórica" },
+            { nome: "Direito Penal e Direito Processual Penal", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Segurança e Controlo de Fronteiras", coef: 1, categoria: "Teórico-Prática" },
+            { nome: "Técnicas de Redação de Expediente", coef: 1, categoria: "Teórico-Prática" },
+            { nome: "Inteligência Policial", coef: 1, categoria: "Teórico-Prática" },
+            { nome: "Introdução à Investigação Criminal", coef: 1, categoria: "Teórico-Prática" },
+            { nome: "Legislação Policial", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Legislação e Segurança Rodoviária", coef: 2, categoria: "Teórico-Prática" },
+            { nome: "Intervenção Policial Técnico-Tática", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Sistemas e Tecnologias Operacionais", coef: 1, categoria: "Teórico-Prática" },
+            { nome: "Esquadra de Instrução Técnico Policial", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Educação Física", coef: 2, categoria: "Teórico-Prática" },
+            { nome: "Defesa Policial", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Tiro", coef: 3, categoria: "Teórico-Prática" },
+            { nome: "Nota de Mérito", coef: 0.1, categoria: "Outras" }
+        ];
+
+        let testes = [];
+        let testCounter = 0;
+        const TOTAL_COEF = 50;
+
+        // INICIALIZAR
+        window.addEventListener('load', () => {
+            preencherSelectDisciplinas();
+            preencherAbaDisciplinas();
+            carregarDados();
+        });
+
+        // PREENCHER SELECT COM DISCIPLINAS
+        function preencherSelectDisciplinas() {
+            const select = document.getElementById('disciplina');
+            select.innerHTML = '<option value="">-- Selecione uma disciplina --</option>';
+            disciplinas.forEach((disc, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = disc.nome;
+                select.appendChild(option);
+            });
+        }
+
+        // PREENCHER ABA DE DISCIPLINAS
+        function preencherAbaDisciplinas() {
+            const container = document.getElementById('disciplinas-list');
+            container.innerHTML = '';
+            const categorias = {};
+            disciplinas.forEach(disc => {
+                if (!categorias[disc.categoria]) {
+                    categorias[disc.categoria] = [];
+                }
+                categorias[disc.categoria].push(disc);
+            });
+            Object.entries(categorias).forEach(([cat, discs]) => {
+                const catDiv = document.createElement('div');
+                catDiv.style.gridColumn = '1 / -1';
+                catDiv.style.fontWeight = '700';
+                catDiv.style.color = '#003366';
+                catDiv.style.fontSize = '14px';
+                catDiv.style.marginTop = '10px';
+                catDiv.textContent = '▶ ' + cat;
+                container.appendChild(catDiv);
+                discs.forEach(disc => {
+                    const card = document.createElement('div');
+                    card.className = 'disciplina-card';
+                    card.innerHTML = `
+                        <span class="disciplina-nome">${disc.nome}</span>
+                        <span class="disciplina-coef">Coef: ${disc.coef}</span>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        // ATUALIZAR COEFICIENTE AUTOMATICAMENTE
+        function atualizarCoeficiente() {
+            const selectDisciplina = document.getElementById('disciplina');
+            if (selectDisciplina.value !== '') {
+                const disc = disciplinas[selectDisciplina.value];
+                console.log('Disciplina selecionada:', disc.nome, 'Coeficiente:', disc.coef);
+            }
+        }
+
+        // ADICIONAR TESTE
+        function adicionarTeste() {
+            const selectDisciplina = document.getElementById('disciplina');
+            const nota1 = parseFloat(document.getElementById('nota1').value) || 0;
+            const nota2 = parseFloat(document.getElementById('nota2').value) || 0;
+            const tipo = document.getElementById('tipo').value;
+
+            if (selectDisciplina.value === '') {
+                alert('❌ Selecione uma disciplina!');
+                return;
+            }
+            if (nota1 < 0 || nota1 > 20 || (tipo === 'duas-fases' && (nota2 < 0 || nota2 > 20))) {
+                alert('❌ Notas devem estar entre 0 e 20!');
+                return;
+            }
+
+            const disc = disciplinas[selectDisciplina.value];
+            let notaFinal = tipo === 'duas-fases' ? (nota1 * 0.3) + (nota2 * 0.7) : nota1;
+
+            testes.push({
+                id: ++testCounter,
+                disciplina: disc.nome,
+                nota1,
+                nota2: tipo === 'duas-fases' ? nota2 : null,
+                tipo,
+                notaFinal,
+                coef: disc.coef
+            });
+
+            selectDisciplina.value = '';
+            document.getElementById('nota1').value = '';
+            document.getElementById('nota2').value = '';
+            salvarDados();
+            atualizarLista();
+            calcularMedia();
+        }
+
+        // ATUALIZAR LISTA DE TESTES
+        function atualizarLista() {
+            const lista = document.getElementById('tests-list');
+            lista.innerHTML = '';
+            testes.forEach((teste, index) => {
+                const div = document.createElement('div');
+                div.className = 'test-item';
+                div.style.animationDelay = `${index * 0.1}s`;
+                let notaTexto = '';
+                if (teste.nota2) {
+                    notaTexto = `F1: ${teste.nota1.toFixed(1)} (30%) + F2: ${teste.nota2.toFixed(1)} (70%)`;
+                } else {
+                    notaTexto = `Nota: ${teste.nota1.toFixed(1)}`;
+                }
+                div.innerHTML = `
+                    <div class="test-info">
+                        <strong>${teste.disciplina}</strong>
+                        <div>${notaTexto}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="test-nota">${teste.notaFinal.toFixed(1)}</div>
+                        <span class="coef-badge">Coef ${teste.coef}</span>
+                        <button class="btn-remove" onclick="removerTeste(${teste.id})">🗑️ Remover</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        // REMOVER TESTE
+        function removerTeste(id) {
+            testes = testes.filter(t => t.id !== id);
+            salvarDados();
+            atualizarLista();
+            calcularMedia();
+        }
+
+        // CALCULAR MÉDIA PONDERADA
+        function calcularMedia() {
+            if (testes.length === 0) {
+                document.getElementById('resultado').style.display = 'none';
+                document.getElementById('stats-section').style.display = 'none';
+                return;
+            }
+
+            const somaPonderada = testes.reduce((acc, teste) => acc + (teste.notaFinal * teste.coef), 0);
+            const somaCoef = testes.reduce((acc, teste) => acc + teste.coef, 0);
+            const media = somaPonderada / somaCoef;
+            const restantes = TOTAL_COEF - somaCoef;
+            const melhorNota = testes.length > 0 ? Math.max(...testes.map(t => t.notaFinal)) : 0;
+
+            document.getElementById('melhorNota').textContent = melhorNota.toFixed(1);
+            document.getElementById('restantes').textContent = `${restantes}/${TOTAL_COEF}`;
+            document.getElementById('totalTestes').textContent = testes.length;
+            document.getElementById('stats-section').style.display = 'block';
+
+            const resultado = document.getElementById('resultado');
+            resultado.style.display = 'block';
+            resultado.innerHTML = `📊 Média Ponderada: <strong>${media.toFixed(2)}/20</strong><br><small>(Coef: ${somaCoef}/${TOTAL_COEF})</small>`;
+            resultado.className = 'result';
+
+            if (media >= 10) {
+                resultado.classList.add('aprovado');
+                resultado.innerHTML += `<br><small>✅ APROVADO</small>`;
+            } else if (media >= 9.5) {
+                resultado.classList.add('recuperacao');
+                resultado.innerHTML += `<br><small>⚠️ RECUPERAÇÃO (9.5-10)</small>`;
+            } else {
+                resultado.classList.add('reprovado');
+                resultado.innerHTML += `<br><small>❌ REPROVADO (&lt;9.5)</small>`;
+            }
+        }
+
+        // EXPORTAR DADOS
+        function exportarDados() {
+            if (testes.length === 0) {
+                alert('ℹ️ Adicione testes primeiro!');
+                return;
+            }
+            const somaPonderada = testes.reduce((acc, teste) => acc + (teste.notaFinal * teste.coef), 0);
+            const somaCoef = testes.reduce((acc, teste) => acc + teste.coef, 0);
+            const media = (somaPonderada / somaCoef).toFixed(2);
+            const dados = {
+                data: new Date().toLocaleDateString('pt-PT'),
+                mediaGeral: media,
+                coefUtilizado: somaCoef,
+                coefTotal: TOTAL_COEF,
+                testes: testes.map(t => ({
+                    disciplina: t.disciplina,
+                    notaFinal: t.notaFinal.toFixed(1),
+                    coef: t.coef
+                }))
+            };
+            navigator.clipboard.writeText(JSON.stringify(dados, null, 2)).then(() => {
+                alert('✅ Dados copiados! Cole no Excel/Word');
+            });
+        }
+
+        // IMPORTAR DADOS
+        function importarDados() {
+            const texto = prompt('Cole os dados exportados aqui:');
+            if (!texto) return;
+            try {
+                const dados = JSON.parse(texto);
+                if (dados.testes && Array.isArray(dados.testes)) {
+                    testes = dados.testes.map((t, i) => ({
+                        id: ++testCounter,
+                        disciplina: t.disciplina,
+                        nota1: parseFloat(t.notaFinal),
+                        nota2: null,
+                        tipo: 'normal',
+                        notaFinal: parseFloat(t.notaFinal),
+                        coef: t.coef
+                    }));
+                    salvarDados();
+                    atualizarLista();
+                    calcularMedia();
+                    alert('✅ Dados importados com sucesso!');
+                }
+            } catch (e) {
+                alert('❌ Erro ao importar. Verifique o formato.');
+            }
+        }
+
+        // GUARDAR DADOS NO LOCAL STORAGE
+        function salvarDados() {
+            localStorage.setItem('testesCFA', JSON.stringify(testes));
+            localStorage.setItem('testCounter', testCounter);
+        }
+
+        // CARREGAR DADOS DO LOCAL STORAGE
+        function carregarDados() {
+            const saved = localStorage.getItem('testesCFA');
+            if (saved) {
+                testes = JSON.parse(saved);
+                testCounter = parseInt(localStorage.getItem('testCounter')) || 0;
+                atualizarLista();
+                calcularMedia();
+            }
+        }
+
+        // LIMPAR TUDO
+        function limparTudo() {
+            if (confirm('⚠️ Limpar todos os testes e histórico?')) {
+                localStorage.removeItem('testesCFA');
+                localStorage.removeItem('testCounter');
+                testes = [];
+                testCounter = 0;
+                document.getElementById('tests-list').innerHTML = '';
+                document.getElementById('resultado').style.display = 'none';
+                document.getElementById('stats-section').style.display = 'none';
+                document.getElementById('disciplina').value = '';
+                document.getElementById('nota1').value = '';
+                document.getElementById('nota2').value = '';
+            }
+        }
+
+        // SISTEMA DE ABAS
+        function abrirTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove('active');
+            }
+            const tabbtns = document.getElementsByClassName('tab-btn');
+            for (let i = 0; i < tabbtns.length; i++) {
+                tabbtns[i].classList.remove('active');
+            }
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // PERMITIR ENTER PARA ADICIONAR TESTE
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                if (document.activeElement.id === 'nota2' || document.activeElement.id === 'nota1') {
+                    adicionarTeste();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
